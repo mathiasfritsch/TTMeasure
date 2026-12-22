@@ -8,7 +8,7 @@ Approach: remove the biggest risks first (image quality, spin accuracy) **offlin
 - [ ] Mac with Xcode plus a free Apple ID (enough for your own iPhone; the app must be reinstalled every 7 days). Only needed from Phase 6, or in Phase 1 if no existing app is good enough.
 - [ ] PC or server with an NVIDIA GPU for spindoe (or adapt spindoe to run on CPU).
 - [ ] Python environment for spindoe: torch, pytorch-lightning, opencv, scipy, numpy.
-- [ ] Print the dot stencil (`spindoe/cad/`) and mark 5-10 balls.
+- [ ] Buy Spinsight balls (3-pack 10 EUR, 24-pack 65 EUR at spinsight.com/shop). Optional: the Spinsight app as a reference spin measurement.
 - [ ] Hardware: ESP32 board, a fast digital servo (about 0.05-0.1 s per 60°), power supply, a mount for the board.
 - [ ] Lighting: LED floodlights (target: several thousand lux on the flight area).
 
@@ -30,11 +30,13 @@ Approach: remove the biggest risks first (image quality, spin accuracy) **offlin
   - fix the relative path `../cad/ref_pattern.csv`;
   - add a function that takes a list of (timestamp, crop) pairs.
 - [ ] Write a script that reads a video, finds the ball, crops 60x60 around it and stores the timestamps.
+- [ ] Build the 2D in-plane dot rotation tracker first (it needs no reference pattern).
+- [ ] For spindoe: map the Spinsight dot layout into a new `ref_pattern.csv` (photograph a ball in several known orientations), and retrain or fine-tune the dot detector on Spinsight crops.
 - [ ] Run spindoe on the recorded shots. Check the success rate per frame and per shot.
 - [ ] If the success rate is low: label about 200-500 crops and fine-tune the dot detector (`train_dotdetector.py`).
 - [ ] Fix the unwrap direction to topspin in `spin_regressor.py`. Verify the spin sign once.
-- [ ] Build a reference value: count the rotation of the ball logo by hand over several frames for about 20 shots.
-- [ ] Build the 2D in-plane dot rotation tracker. Compare it against spindoe and the hand-counted reference.
+- [ ] Build a reference value: count the rotation of the ball logo by hand over several frames for about 20 shots, and/or measure the same shots with the Spinsight app.
+- [ ] Compare the 2D tracker against spindoe and the reference.
 
 **Exit:** topspin error within ±10% of the reference, and a valid result for at least 90% of shots. Decide: spindoe or the 2D tracker.
 
@@ -96,6 +98,7 @@ Approach: remove the biggest risks first (image quality, spin accuracy) **offlin
 | Total latency too high | Servo too late | Hybrid, then on-device processing; pre-position the servo; faster servo |
 | Spin over about 240 rev/s (or 120 rev/s without the fixed direction) | Wrong spin values | Fixed topspin direction; check the measured range in Phase 2 |
 | iOS live capture adds delay | Less time budget | Measure in Phase 6; process frames in the capture callback, no recording |
+| Spinsight dot layout unknown or hard to map | spindoe unusable without retraining | Use the 2D tracker; map the layout from photos only if spindoe is needed |
 | Ball bounces before the board | Spin and speed change | Measure after the bounce, or use the bounce model |
 
 ## Milestones
